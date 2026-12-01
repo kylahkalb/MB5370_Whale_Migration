@@ -1,0 +1,105 @@
+---
+title: "On the Move: Tracking Seasonal Humpback Whale Sightings Along Eastern Australia"
+author: "Kylah Kalbfleisch"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+# Load required packages ####
+
+library(tidyverse)
+library(here)
+library(sf)
+library(rnaturalearth)
+```
+
+# Methods
+
+## Data Import and Exploration
+
+```{r whale-analysis, include=FALSE}
+# Run the whale migration analysis script
+
+source(here::here("code", "Whale_Migration.R"))
+```
+
+# Results
+
+## Monthly Sighting Patterns
+
+```{r}
+# Plot monthly whale sighting records
+ggplot(monthly_sightings) +
+  aes(x = month, y = n_sightings) +
+  geom_col(fill = "steelblue") +
+  scale_x_continuous(
+    breaks = 1:12,
+    labels = month.abb) +
+  labs(
+    title = "Monthly Humpback Whale Sightings",
+    subtitle = "Eastern Australia",
+    x = "Month",
+    y = "Number of sighting records") +
+  theme_minimal()
+```
+
+## Seasonal Latitude Changes
+
+```{r}
+# Plot median latitude and interquartile range
+ggplot(latitude_summary) +
+  aes(x = month, y = median_latitude) +
+  geom_ribbon(
+    aes(
+      ymin = lower_quartile,
+      ymax = upper_quartile,
+      fill = "Interquartile range"),
+    alpha = 0.2) +
+  geom_line(
+    aes(colour = "Median latitude"),
+    linewidth = 1) +
+  geom_point(
+    aes(colour = "Median latitude"),
+    size = 3) +
+  scale_x_continuous(
+    breaks = 5:11,
+    labels = c("May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov")) +
+  scale_colour_manual(
+    name = NULL,
+    values = c("Median latitude" = "steelblue")) +
+  scale_fill_manual(
+    name = NULL,
+    values = c("Interquartile range" = "steelblue")) +
+  labs(
+    title = "Seasonal Distribution of Humpback Whale Sightings",
+    subtitle = "Median latitude and interquartile range",
+    x = "Month",
+    y = "Latitude (°)") +
+  theme_minimal()
+```
+
+## Spatial Distribution
+
+
+```{r}
+# Display monthly whale sighting maps
+seasonal_map
+
+ggsave(
+  filename = here::here("output/whale_seasonal_map_better.png"),
+  plot = seasonal_map,
+  width = 14,
+  height = 8.5,
+  dpi = 300)
+```
+
+## Variation Across Years
+
+
+```{r}
+# Display seasonal latitude patterns across years
+yearly_comparison_plot
+```
+
+
+
